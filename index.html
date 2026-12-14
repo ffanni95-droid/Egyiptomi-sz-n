@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A fáraó csarnoka – Szabadulószoba (Az ember tragédiája, 4. szín)</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f3c73">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fáraó csarnoka">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sand:#e9d7ae; --papyrus:#f4e6c3; --papyrus-dark:#e3cd99;
+    --ink:#2b1d0e; --ink-soft:#5a4127; --gold:#c9a227; --gold-dark:#8a6d12;
+    --lapis:#1f3c73; --lapis-dark:#132649; --terracotta:#a4432a; --ok:#2f6b3a;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"EB Garamond",Georgia,serif;font-size:19px;line-height:1.5;color:var(--ink);
+    background:
+      radial-gradient(ellipse at top, rgba(201,162,39,.25), transparent 60%),
+      linear-gradient(180deg,#1b2b52 0%, #2c3f6e 35%, #c79a55 75%, #e2c48a 100%);
+    background-attachment:fixed;min-height:100vh;
+  }
+  header{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,var(--lapis-dark),var(--lapis));
+    border-bottom:4px solid var(--gold);color:var(--papyrus);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  .bar{max-width:900px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:Cinzel,serif;font-weight:800;letter-spacing:.06em;font-size:15px}
+  .timer{margin-left:auto;font-family:Cinzel,serif;font-size:20px;font-weight:800;background:rgba(0,0,0,.25);
+    border:2px solid var(--gold);border-radius:999px;padding:4px 14px;min-width:96px;text-align:center}
+  .timer.warn{color:#ffd27a}
+  .timer.over{color:#ff8a7a;border-color:#ff8a7a}
+  .chambers{max-width:900px;margin:0 auto;padding:0 16px 10px;display:flex;gap:5px}
+  .chambers span{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.18)}
+  .chambers span.done{background:var(--gold)}
+  .chambers span.now{background:#f3e3a6;box-shadow:0 0 8px #f3e3a6}
+
+  main{max-width:900px;margin:0 auto;padding:18px 14px 60px}
+  .card{
+    background:repeating-linear-gradient(90deg, rgba(120,90,40,.05) 0 2px, transparent 2px 7px),
+      linear-gradient(180deg,var(--papyrus),var(--papyrus-dark));
+    border-radius:var(--radius);padding:26px 22px;position:relative;
+    box-shadow:0 12px 30px rgba(0,0,0,.35), inset 0 0 0 2px rgba(138,109,18,.35);
+  }
+  .card::before,.card::after{content:"";position:absolute;left:14px;right:14px;height:6px;
+    background:repeating-linear-gradient(90deg,var(--gold) 0 14px,var(--terracotta) 14px 18px,var(--lapis) 18px 32px,var(--terracotta) 32px 36px);
+    border-radius:3px;opacity:.85}
+  .card::before{top:8px}.card::after{bottom:8px}
+  h1,h2,h3{font-family:Cinzel,serif;color:var(--lapis-dark);line-height:1.2}
+  h1{font-size:30px;margin:.3em 0 .2em;text-align:center}
+  h2{font-size:24px;margin:.2em 0 .1em}
+  h3{font-size:18px;margin:1em 0 .3em}
+  .kicker{font-family:Cinzel,serif;color:var(--terracotta);font-weight:800;letter-spacing:.12em;font-size:13px;text-transform:uppercase;margin-top:6px}
+  .scene{background:rgba(31,60,115,.07);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:10px 14px;margin:14px 0}
+  .scene p{margin:.35em 0}
+  .scene .who{font-family:Cinzel,serif;font-weight:800;font-size:14px;color:var(--terracotta)}
+  .task{font-weight:600;margin:14px 0 6px}
+  .note{font-size:15px;color:var(--ink-soft)}
+  .inventory{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px;align-items:center;font-size:14px}
+  .inventory b{font-family:Cinzel,serif;font-size:12px;color:var(--ink-soft);letter-spacing:.08em}
+  .chip{font-family:Cinzel,serif;font-weight:800;font-size:13px;background:var(--lapis);color:var(--papyrus);border-radius:999px;padding:2px 10px}
+
+  .part{margin-top:16px;padding-top:12px;border-top:2px dashed rgba(138,109,18,.35)}
+  .part.solved{opacity:.75}
+  .options{display:grid;gap:10px;margin-top:8px}
+  .opt{text-align:left;font-family:"EB Garamond",serif;font-weight:600;font-size:18px;letter-spacing:0;
+    background:rgba(255,255,255,.5);color:var(--ink);border:2px solid var(--gold-dark);box-shadow:none;border-radius:12px;padding:12px 14px}
+  .opt.sel{background:var(--lapis);color:var(--papyrus);border-color:var(--lapis-dark)}
+  .tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:8px}
+  .tile{position:relative;text-align:left;font-family:"EB Garamond",serif;font-weight:400;font-size:17px;letter-spacing:0;
+    background:rgba(255,255,255,.5);color:var(--ink);border:2px solid var(--gold-dark);box-shadow:none;border-radius:12px;padding:12px 14px;min-height:64px}
+  .tile.picked{background:#fff3cc;border-color:var(--terracotta)}
+  .tile .badge{position:absolute;top:-10px;right:-8px;background:var(--terracotta);color:#fff;font-family:Cinzel,serif;font-weight:800;
+    border-radius:999px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:15px}
+  .tile svg{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:6px}
+  .clues{margin:10px 0 0;padding-left:20px;font-size:17px}
+  .symbols{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin:8px 0}
+  .sym{background:rgba(255,255,255,.5);border:2px solid var(--gold-dark);border-radius:12px;padding:8px;text-align:center;font-weight:600}
+  .sym svg{width:56px;height:56px;display:block;margin:0 auto 4px}
+  .matchrow{display:flex;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap}
+  .matchrow span{flex:1 1 140px;font-weight:600}
+  select{flex:1 1 180px;font:inherit;font-size:18px;padding:10px;border-radius:10px;border:2px solid var(--gold-dark);background:#fffaf0;color:var(--ink)}
+  .tfrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid rgba(90,65,39,.2)}
+  .tfrow span{flex:1 1 240px}
+  .tfbtns{display:flex;gap:6px}
+  .tfbtns button{min-height:42px;padding:8px 14px;font-size:14px;background:rgba(255,255,255,.6);box-shadow:none}
+  .tfbtns button.sel{background:var(--lapis);color:var(--papyrus);border-color:var(--lapis-dark)}
+  .quote{font-style:italic;font-size:21px;text-align:center;margin:10px 0}
+  label{display:block;font-weight:600;margin:10px 0 6px}
+  input[type=text],textarea{width:100%;font:inherit;font-size:20px;padding:12px 14px;border-radius:10px;border:2px solid var(--gold-dark);background:#fffaf0;color:var(--ink)}
+  input.code{font-family:Cinzel,serif;font-weight:800;letter-spacing:.2em;text-transform:uppercase;text-align:center;font-size:24px}
+  textarea{min-height:100px;font-size:18px;resize:vertical}
+  .counter{font-size:14px;color:var(--ink-soft);text-align:right}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  button{font-family:Cinzel,serif;font-weight:800;font-size:16px;letter-spacing:.04em;cursor:pointer;border-radius:12px;padding:12px 18px;
+    border:2px solid var(--gold-dark);min-height:48px;background:linear-gradient(180deg,#f2d36b,var(--gold));color:var(--ink);
+    box-shadow:0 3px 0 var(--gold-dark);transition:transform .08s}
+  button:active{transform:translateY(2px)}
+  button:disabled{opacity:.5;cursor:default}
+  button.secondary{background:linear-gradient(180deg,#3a5a99,var(--lapis));color:var(--papyrus);border-color:var(--lapis-dark);box-shadow:0 3px 0 var(--lapis-dark)}
+  button.ghost{background:transparent;box-shadow:none;border-color:rgba(90,65,39,.4);color:var(--ink-soft);font-size:14px;min-height:40px;padding:8px 12px}
+  .primary-wide{flex:1}
+  .feedback{margin-top:12px;font-weight:600;min-height:1.5em}
+  .feedback.bad{color:var(--terracotta)}
+  .feedback.good{color:var(--ok)}
+  .consequence{margin-top:10px;background:#f7dcd2;border-left:5px solid var(--terracotta);border-radius:8px;padding:10px 14px}
+  .hint{margin-top:10px;background:#fff6d8;border-left:5px solid var(--gold);border-radius:8px;padding:10px 14px;font-size:17px}
+  .reward{margin-top:12px;background:#dfeccf;border-left:5px solid var(--ok);border-radius:8px;padding:10px 14px;font-weight:600}
+  .shake{animation:shake .4s}
+  @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+  .fade{animation:fade .5s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .center{text-align:center}
+  .answerbox{background:rgba(255,255,255,.5);border-radius:10px;padding:10px 14px;margin:8px 0;white-space:pre-wrap;font-size:17px}
+  footer{text-align:center;color:rgba(43,29,14,.75);font-size:14px;padding:0 16px 30px}
+  @media (max-width:560px){
+    body{font-size:17px} h1{font-size:24px} h2{font-size:20px}
+    .card{padding:24px 14px} .brand span{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">
+      <svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true">
+        <polygon points="17,2 33,27 1,27" fill="#c9a227" stroke="#f4e6c3" stroke-width="1.5"/>
+        <line x1="9" y1="15" x2="25" y2="15" stroke="#8a6d12"/><line x1="5" y1="21" x2="29" y2="21" stroke="#8a6d12"/>
+      </svg>
+      <span>A FÁRAÓ CSARNOKA</span>
+    </div>
+    <div id="timer" class="timer" aria-live="off">20:00</div>
+  </div>
+  <div class="chambers" id="chambers" aria-hidden="true"></div>
+</header>
+
+<main id="app"></main>
+<footer>Madách Imre: Az ember tragédiája, 4. szín (Egyiptom) · oktatási célú szabadulószoba · a szöveg ismerete nélkül is játszható</footer>
+
+<script>
+/* ===== Beállítások ===== */
+const TOTAL_SECONDS = 20 * 60;          // játékidő
+const FORM_URL = "";                    // ide jöhet a kilépőkérdőív (Google Űrlap) linkje
+const STORE_KEY = "tragedia-egyiptom-v2";
+
+/* ===== Képek (egyszerű SVG-k) ===== */
+const ICON = {
+  korona:`<svg viewBox="0 0 64 64"><path d="M8 46 L12 18 L24 32 L32 10 L40 32 L52 18 L56 46 Z" fill="#c9a227" stroke="#5a4127" stroke-width="2"/><rect x="8" y="46" width="48" height="9" rx="2" fill="#a4432a"/><circle cx="32" cy="38" r="4" fill="#1f3c73"/></svg>`,
+  gula:`<svg viewBox="0 0 64 64"><polygon points="32,8 60,56 4,56" fill="#c9a227" stroke="#5a4127" stroke-width="2"/><line x1="20" y1="32" x2="44" y2="32" stroke="#8a6d12" stroke-width="2"/><line x1="12" y1="45" x2="52" y2="45" stroke="#8a6d12" stroke-width="2"/></svg>`,
+  korbacs:`<svg viewBox="0 0 64 64"><rect x="6" y="40" width="22" height="7" rx="3" fill="#5a4127" transform="rotate(-35 17 43)"/><path d="M27 33 C40 18 54 26 46 40 S30 56 58 56" stroke="#2b1d0e" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+  konny:`<svg viewBox="0 0 64 64"><path d="M32 6 C32 6 13 32 13 42 a19 19 0 0 0 38 0 C51 32 32 6 32 6Z" fill="#1f3c73"/><path d="M24 42 a8 8 0 0 0 8 8" stroke="#f4e6c3" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+  lanc:`<svg viewBox="0 0 64 64"><rect x="3" y="25" width="24" height="14" rx="7" fill="none" stroke="#5a4127" stroke-width="5"/><rect x="37" y="25" width="24" height="14" rx="7" fill="none" stroke="#5a4127" stroke-width="5"/><path d="M32 14 L32 22 M24 16 L28 23 M40 16 L36 23 M32 50 L32 42 M24 48 L28 41 M40 48 L36 41" stroke="#c9a227" stroke-width="3" stroke-linecap="round"/></svg>`
+};
+const SCENE = {
+  epul:`<svg viewBox="0 0 120 64"><rect width="120" height="64" fill="#9cc3e6"/><rect y="48" width="120" height="16" fill="#e2c48a"/><polygon points="60,14 92,48 28,48" fill="#c9a227"/><polygon points="60,14 70,24 50,24" fill="#e3cd99"/><g fill="#5a4127"><rect x="22" y="41" width="3" height="7"/><rect x="96" y="41" width="3" height="7"/><rect x="100" y="43" width="6" height="4"/></g><g stroke="#2f6b3a" stroke-width="2"><line x1="10" y1="48" x2="10" y2="30"/></g><circle cx="10" cy="29" r="6" fill="#2f6b3a"/><circle cx="104" cy="12" r="6" fill="#f2d36b"/></svg>`,
+  homok:`<svg viewBox="0 0 120 64"><rect width="120" height="64" fill="#d9b77a"/><polygon points="60,14 92,48 28,48" fill="#b48c2a"/><path d="M0 40 Q30 28 60 40 T120 36 V64 H0Z" fill="#e2c48a"/><path d="M0 50 Q40 40 80 50 T120 46 V64 H0Z" fill="#ecd39d"/><g stroke="#f4e6c3" stroke-width="1.5" opacity=".8"><line x1="6" y1="18" x2="40" y2="16"/><line x1="70" y1="10" x2="112" y2="8"/><line x1="20" y1="26" x2="52" y2="25"/></g></svg>`,
+  rom:`<svg viewBox="0 0 120 64"><rect width="120" height="64" fill="#e8c98c"/><path d="M0 38 Q30 30 60 38 T120 34 V64 H0Z" fill="#dcb877"/><path d="M0 48 Q40 40 80 48 T120 44 V64 H0Z" fill="#ecd39d"/><g fill="#9a7a3a"><rect x="34" y="36" width="10" height="6" transform="rotate(-12 39 39)"/><rect x="70" y="40" width="7" height="5" transform="rotate(18 73 42)"/><polygon points="52,38 58,30 62,39"/></g><g fill="#5a4127"><ellipse cx="96" cy="44" rx="7" ry="3"/><polygon points="101,41 106,36 104,43"/><rect x="91" y="45" width="2" height="4"/><rect x="99" y="45" width="2" height="4"/></g></svg>`
+};
+
+/* ===== Termek =====
+   Minden rész (part) saját SHA-256 hash-sel ellenőrződik. A bevitt értéket előbb
+   normalizáljuk: ékezet nélkül, nagybetűvel, csak betű és szám marad. */
+const STATIONS = [
+{
+  title:"A fáraó titkos üzenete", kicker:"1. terem · Szövegértés",
+  scene:`<p>Egyiptom. Nyílt csarnok, előtte pálmák. Ádám fiatal fáraóként ül a trónon, Lucifer a minisztere. A háttérben rabszolgák követ hordanak a gúlához, korbácsos felügyelők hajtják őket.</p>
+         <p><span class="who">Lucifer:</span> Miért ülsz merengve, nagy fáraó? Tiéd minden, amit a föld dicsőségben, hatalomban és gyönyörben adhat: ezer birodalom, ezer asszony, minden kincs.</p>
+         <p><span class="who">Ádám:</span> Mégis ürességet érzek. A gazdagság és a gyönyör nem tölt be. Boldogságot nem is kerestem – azt akarom, hogy a nevem túlélje az időt.</p>`,
+  parts:[
+    {type:"choice", task:"A fáraói tekercsen Lucifer kérdése áll: miért nem boldog a fáraó, ha minden az övé? Melyik állítás fejezi ki leginkább Ádám helyzetét?",
+     options:[{id:"A",text:"Nem elég gazdag."},{id:"B",text:"Nem talál boldogságot a birtokolt javakban."},{id:"C",text:"Fél az ellenséges fáraóktól."}],
+     hash:"df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c"}
+  ],
+  reward:"B", rewardText:"A tekercs első jele: <b>B</b> – mint boldogság, amit a kincs nem ad meg.",
+  hints:["Olvasd újra Ádám válaszát: hiányzik-e neki bármi, ami pénzen megvehető?","Ádám mindene megvan, mégis üresnek érzi magát."]
+},
+{
+  title:"A piramis titka", kicker:"2. terem · Logika",
+  scene:`<p>A csarnokban felbolydul a rend. Lucifer tekercse, amelyre a nap eseményeit jegyezték, összekeveredett. Négy töredék maradt – és néhány nyom, amelyből kikövetkeztetheted a sorrendjüket.</p>`,
+  parts:[
+    {type:"order", task:"Érintsd meg a töredékeket a helyes időrendben! (Újrakezdéshez nyomd meg a „Sorrend törlése” gombot.)",
+     items:[{id:"1",text:"Ádám elrendeli a rabszolgák felszabadítását."},{id:"2",text:"A rabszolga a fáraó elé roskad."},{id:"3",text:"Lucifer megmutatja a piramisok pusztulását."},{id:"4",text:"Ádám megismeri a nép szenvedését."}],
+     clues:["Ádám addig nem tesz semmit a népért, amíg meg nem érti, mennyit szenvednek.","A nép jaját akkor hallja meg, amikor valaki az ő szeme előtt omlik össze.","A jövőt Lucifer csak azután mutatja meg, hogy Ádám már döntött a rabszolgák sorsáról."],
+     hash:"bcf1b6a7a986e20e0ff021f9127b89b84d3ac8b62de745a59cf905afffe36997"}
+  ],
+  reward:"2–4–1–3", rewardText:"A tekercs újra egyben van. Kód: <b>2–4–1–3</b>.",
+  hints:["Kezdd azzal, ami minden mást elindít: mi történik közvetlenül Ádám szeme előtt?","Ok és okozat: előbb a megrendülés, aztán a döntés, végül a jövő látomása."]
+},
+{
+  title:"A fáraó hieroglifái", kicker:"3. terem · Szimbólumfejtés",
+  scene:`<p>A csarnok falán öt hieroglifa ragyog. Mindegyik a mai nap egy-egy tapasztalatát őrzi: a trónt, a gúlát, a felügyelők kezében csattanó eszközt, Éva könnyeit a haldokló rabszolga fölött, és azt, ami a nap végén széttörik.</p>`,
+  parts:[
+    {type:"match", task:"Párosítsd a fogalmakat a jelképekkel!",
+     symbols:[{id:"KORBACS",name:"Korbács"},{id:"LANC",name:"Szétnyíló lánc"},{id:"KORONA",name:"Korona"},{id:"KONNY",name:"Könnycsepp"},{id:"GULA",name:"Gúla"}],
+     concepts:["Hatalom","Dicsőség","Szenvedés","Együttérzés","Szabadság"],
+     hash:"e25c111bddfbdee3021cb56987553792c079612e67b92ff87ad97e81a19ed471"}
+  ],
+  reward:"SZABAD", rewardText:"A hieroglifák összeolvadnak, és egy szót rajzolnak ki: <b>SZABAD</b>.",
+  hints:["Ádám neve a gúlán akar fennmaradni – melyik fogalom ez?","Éva sír a haldokló felett; a felügyelők eszköze fájdalmat okoz; a nap végén a bilincsek lehullanak."]
+},
+{
+  title:"Lucifer megtévesztő érvei", kicker:"4. terem · Kritikai gondolkodás",
+  scene:`<p>Lucifer szavakat forgat, hogy összezavarjon. Előtted a nap három tanúvallomása:</p>
+         <p><span class="who">Ádám:</span> Boldogságot nem kerestem. Dicsőséget akarok: hogy a nevem évezredek múlva is fennmaradjon a gúlán.</p>
+         <p><span class="who">Éva</span> (a megvert rabszolga felesége) testével védi a haldoklót. Az ő jajából hallja meg Ádám először a nép jaját.</p>
+         <p><span class="who">Lucifer</span> gúnyosan legyint: a nép olyan, mint a tenger, mélye sötét, csak a felszínén csillog a hullám. Szerinte a tömeg sorsa attól még nem változik, hogy egy fáraó egyszer jót akar.</p>`,
+  parts:[
+    {type:"tf", task:"Döntsd el, melyik állítás igaz, és melyik hamis!",
+     statements:["Ádám a valódi boldogságot keresi.","Ádám dicsőségre vágyik.","Lucifer szerint a rabszolgák felszabadítása önmagában megold minden problémát.","Éva együttérez a szenvedő néppel."],
+     hash:"fe0fcbc7bb59764c90a1726ad80ee3582546aeecb905e2e1c98fe550a44c9700"}
+  ],
+  reward:"2–4", rewardText:"Lucifer csele nem fogott rajtad. Az igaz állítások: <b>2–4</b>.",
+  hints:["Figyelj a szavakra: Ádám maga mondja ki, mit nem keresett.","Lucifer nem hisz abban, hogy egy jó döntés megváltoztatja a tömeg sorsát."]
+},
+{
+  title:"A rabszolga utolsó szavai", kicker:"5. terem · Idézet és értelmezés",
+  scene:`<p>A megvert rabszolga a trón elé rogy. Haldokolva arról beszél, hogy a nép élete egyetlen körforgás: követ hord az erősebb gúlájához, utódot nevel, aki ugyanabba az igába kerül, aztán meghal. Mielőtt elcsendesedik, kimondja, hány ember szenved egyetlen ember dicsőségéért.</p>`,
+  parts:[
+    {type:"input", task:"Egészítsd ki a rabszolga utolsó szavait!", before:"„", after:" egy miatt.”", placeholder:"……", maxlength:10,
+     hashes:["29ecb0999131dab961d846de72eb46ded7ebef4883f928f7c67e29dc6c587db6","fa8c222539f57d5c2467164cf4895a3a56f41f237697971e6565f3e2688de112"]},
+    {type:"choice", task:"Milyen társadalmi igazságtalanságot fogalmaz meg a rabszolga?",
+     options:[{id:"A",text:"Az uralkodók túl keveset dolgoznak."},{id:"B",text:"Sok ember szenvedése szolgálja egyetlen uralkodó dicsőségét."},{id:"C",text:"A rabszolgák nem tisztelik eléggé a fáraót."}],
+     hash:"df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c"}
+  ],
+  reward:"MILLJÓK", rewardText:"Jelszó: <b>MILLJÓK</b>. Madách régies írásmóddal írja, „lj”-vel.",
+  hints:["Egy ember áll szemben … emberrel – egy nagyon nagy számmal.","A szó a millió többes száma, Madách régies írásmódjával: MILL_ÓK."]
+},
+{
+  title:"Az idő homokja", kicker:"6. terem · Szimbolika",
+  scene:`<p>Ádám megkérdezi: fennmarad-e a neve? Lucifer válaszul a jövőbe röpíti. A szél évezredeken át hordja a homokot, a homok lassan betemeti a gúlákat, a gyönyörkertekben sakálok üvöltenek, és a lépcsőn egy múmia gördül le – egy egykori fáraó, akit már senki sem ismer.</p>`,
+  parts:[
+    {type:"order", task:"Rakd időrendbe Lucifer látomásának képeit!",
+     items:[{id:"3",text:"Romok és elhagyatott sivatag.",img:"rom"},{id:"1",text:"Épülő piramis és virágzó birodalom.",img:"epul"},{id:"2",text:"A piramisokat lassan betemeti a homok.",img:"homok"}],
+     hash:"a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3"},
+    {type:"choice", task:"Mi pusztítja el Ádám művét Lucifer látomásában?",
+     options:[{id:"FOLD",text:"Egy hatalmas földrengés."},{id:"IDO",text:"Az idő múlása és a szél hordta homok."},{id:"HAD",text:"Egy ellenséges hadsereg."}],
+     hash:"0ac55f8ed7d9469dc0cfa29765ca325909fa87aee6142607921861e66569011b"}
+  ],
+  reward:"1–2–3", rewardText:"A homokóra lepereg. Kód: <b>1–2–3</b>. Nem katasztrófa, hanem a puszta idő.",
+  hints:["Ami épül, az előbb virágzik, aztán hanyatlik.","Lucifer nem háborút mutat, hanem azt, ami lassan, észrevétlenül történik."]
+},
+{
+  title:"A szabadság kapuja", kicker:"7. terem · Döntés",
+  scene:`<p>Most te ülsz Ádám helyén. A nép szenved, a gúla épül, Éva a halott rabszolga mellett térdel. Lucifer a füledbe súgja: a rabszolgaság a rend alapja; ha elengeded őket, a birodalom összeomlik.</p>`,
+  parts:[
+    {type:"choice", task:"Mit teszel?", gate:true,
+     options:[
+       {id:"EPIT",text:"Folytatom az építkezést, hogy a nevem fennmaradjon.",consequence:"A korbács tovább csattog, Éva jaja betölti a csarnokot. A neved talán megmarad a kövön, de a csarnok üresebb, mint valaha. Ádám nem ezt választotta – próbáld újra!"},
+       {id:"SZAB",text:"Felszabadítom a rabszolgákat."},
+       {id:"JUT",text:"Megjutalmazom a felügyelőket, hogy hatékonyabban dolgoztassanak.",consequence:"A megjutalmazott felügyelők még keményebben hajtják a népet. Lucifer elégedetten mosolyog: a rend megmaradt. Ádám nem ezt választotta – próbáld újra!"}],
+     hash:"ab584af70d6ce8a696ae07193ece5d67e6006015a3215d0ad14c85651e845f94"},
+    {type:"text", task:"A munka leáll, a nép ujjongva szétszéled. De Lucifer nem hallgat el. Mit gondolsz: a felszabadítás önmagában megoldja a társadalmi egyenlőtlenségeket? Mit válaszolnál Lucifernek? (1–2 mondat)", min:30}
+  ],
+  reward:"SZABADSÁG", rewardText:"A kapu kódja: <b>SZABADSÁG</b>.",
+  hints:["A drámában Ádám a nép jajának hallatán dönt.","A második kérdésre nincs egyetlen jó válasz – a saját véleményedet írd le."]
+},
+{
+  title:"Az utolsó próba", kicker:"8. terem · Mi a valódi nagyság?",
+  scene:`<p>A látomás után Ádám elhagyja a trónt. Megérti: a gúla homokká lesz, a neve feledésbe merül, de a milliók sorsa nem közömbös. Egy új világ felé indul, ahol nem egyetlen ember dicsősége számít.</p>`,
+  parts:[
+    {type:"choice", task:"Mi a valódi nagyság a jelenet tanulsága szerint?", gate:true,
+     options:[{id:"A",text:"A nagyság azt jelenti, hogy mindenki engedelmeskedik az uralkodónak."},{id:"B",text:"A dicsőség fontosabb az emberi életnél."},{id:"C",text:"Az egyén dicsősége nem érhet többet milliók szenvedésénél."}],
+     hash:"6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d"},
+    {type:"input", task:"A végső jelszó: mi az, ami többet ér egyetlen ember dicsőségénél?", before:"", after:"", placeholder:"K _ _ _ _ _ _ G", maxlength:12,
+     hashes:["81d3e72159be63a4d80a35889e50b8f17af802579fff476fab52c6e137bbc18f"]}
+  ],
+  reward:"KÖZÖSSÉG", rewardText:"A végső jelszó: <b>KÖZÖSSÉG</b>.",
+  hints:["Gondolj a „milljók egy miatt” ellentétére: nem egy ember, hanem sokan együtt.","Nyolc betű: K – Ö – Z – … – G."]
+}
+];
+
+/* ===== Segédfüggvények ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normalize = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+async function sha256(t){
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+function fresh(){
+  return {team:"",started:null,finished:null,current:0,
+    vals:STATIONS.map(s=>s.parts.map(()=>null)), solved:STATIONS.map(s=>s.parts.map(()=>false)),
+    hintsUsed:STATIONS.map(()=>0), attempts:STATIONS.map(()=>0), keys:[]};
+}
+function load(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+let state = load() || fresh();
+
+/* ===== Időzítő ===== */
+const elapsed = () => state.started ? Math.floor(((state.finished||Date.now()) - state.started)/1000) : 0;
+const fmt = sec => { const a=Math.abs(sec); return String(Math.floor(a/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0"); };
+function tick(){
+  const t=$("#timer"), left=TOTAL_SECONDS-elapsed();
+  t.classList.toggle("warn", left<=180 && left>0); t.classList.toggle("over", left<=0);
+  t.textContent = left>0 ? fmt(left) : "+"+fmt(-left);
+}
+setInterval(tick,1000);
+function renderChambers(){
+  $("#chambers").innerHTML = STATIONS.map((_,i)=>`<span class="${state.finished||i<state.current?'done':(i===state.current&&state.started?'now':'')}"></span>`).join("");
+}
+
+/* ===== Kezdőképernyő ===== */
+function renderIntro(){
+  $("#app").innerHTML = `
+  <section class="card fade">
+    <div class="kicker center">Az ember tragédiája · Negyedik szín</div>
+    <h1>A fáraó csarnoka</h1>
+    <div class="scene"><p>Ádám, az első ember, álmában az ókori Egyiptomba kerül: ő a fáraó, Lucifer a minisztere. Hatalma határtalan, gúlája az eget ostromolja – mégis valami hiányzik. Nyolc termen át vezet az út kifelé.</p></div>
+    <p><b>Szabályok</b><br>
+      · Egyedül vagy csapatban is játszható; <b>${TOTAL_SECONDS/60} perced</b> van.<br>
+      · Nem kell ismerned a művet: minden teremben elolvashatod a jelenetet, és abban minden információ megvan.<br>
+      · Termenként két segítséget kérhetsz.<br>
+      · Minden megoldott terem egy kulcsot ad a tekercsedbe.</p>
+    <label for="team">Becenév vagy csapatnév (ne valódi nevet adj meg!)</label>
+    <input type="text" id="team" maxlength="40" placeholder="pl. Ozirisz írnoka">
+    <div class="actions"><button class="primary-wide" id="start">Belépés a csarnokba</button></div>
+  </section>`;
+  $("#start").onclick = () => { state.team=$("#team").value.trim().slice(0,40)||"Névtelen játékos"; state.started=Date.now(); save(); render(); };
+}
+
+/* ===== Részek megjelenítése ===== */
+function partHTML(st, i, p, k){
+  const v = state.vals[i][k], done = state.solved[i][k], dis = done ? "disabled" : "";
+  let h = `<div class="part ${done?'solved':''}"><div class="task">${p.task}</div>`;
+  if(p.type==="choice"){
+    h += `<div class="options">` + p.options.map(o=>`<button class="opt ${v===o.id?'sel':''}" data-k="${k}" data-choice="${o.id}" ${dis}>${o.text}</button>`).join("") + `</div>`;
+    const o = p.options.find(o=>o.id===v);
+    if(o && o.consequence && !done && state._showCons===`${i}-${k}`) h += `<div class="consequence">${o.consequence}</div>`;
+  }
+  if(p.type==="order"){
+    const seq = v || [];
+    h += `<div class="tiles">` + p.items.map(it=>{
+      const pos = seq.indexOf(it.id);
+      return `<button class="tile ${pos>-1?'picked':''}" data-k="${k}" data-order="${it.id}" ${dis}>
+        ${pos>-1?`<span class="badge">${pos+1}</span>`:""}${it.img?SCENE[it.img]:""}${it.text}</button>`;
+    }).join("") + `</div>`;
+    if(p.clues) h += `<b class="note">Nyomok:</b><ul class="clues">${p.clues.map(c=>`<li>${c}</li>`).join("")}</ul>`;
+    if(!done) h += `<div class="actions"><button class="ghost" data-k="${k}" data-clear="1">Sorrend törlése</button></div>`;
+  }
+  if(p.type==="match"){
+    h += `<div class="symbols">` + p.symbols.map(s=>`<div class="sym">${ICON[s.id.toLowerCase()]}${s.name}</div>`).join("") + `</div>`;
+    const sel = v || [];
+    h += p.concepts.map((c,ci)=>`<div class="matchrow"><span>${c}</span>
+      <select data-k="${k}" data-ci="${ci}" ${dis}><option value="">– válassz jelet –</option>
+      ${p.symbols.map(s=>`<option value="${s.id}" ${sel[ci]===s.id?'selected':''}>${s.name}</option>`).join("")}</select></div>`).join("");
+  }
+  if(p.type==="tf"){
+    const sel = v || [];
+    h += p.statements.map((s,si)=>`<div class="tfrow"><span>${si+1}. ${s}</span><span class="tfbtns">
+      <button class="${sel[si]==='I'?'sel':''}" data-k="${k}" data-si="${si}" data-tf="I" ${dis}>Igaz</button>
+      <button class="${sel[si]==='H'?'sel':''}" data-k="${k}" data-si="${si}" data-tf="H" ${dis}>Hamis</button></span></div>`).join("");
+  }
+  if(p.type==="input"){
+    h += `${p.before||p.after?`<div class="quote">${p.before}<b>……</b>${p.after}</div>`:""}
+      <input type="text" class="code" data-k="${k}" data-input="1" maxlength="${p.maxlength}" placeholder="${p.placeholder}" value="${esc(v||"")}"
+       autocomplete="off" autocapitalize="characters" spellcheck="false" ${dis}>`;
+  }
+  if(p.type==="text"){
+    h += `<textarea data-k="${k}" data-text="1" placeholder="Írd ide…" ${dis}>${esc(v||"")}</textarea><div class="counter" id="cnt-${k}"></div>`;
+  }
+  return h + `</div>`;
+}
+
+function renderStation(){
+  const i=state.current, st=STATIONS[i];
+  let parts="";
+  for(let k=0;k<st.parts.length;k++){
+    parts += partHTML(st,i,st.parts[k],k);
+    if(st.parts[k].gate && !state.solved[i][k]) break;   // a következő rész csak a helyes döntés után jelenik meg
+  }
+  const hints = st.hints.slice(0,state.hintsUsed[i]).map((h,n)=>`<div class="hint"><b>${n+1}. segítség:</b> ${h}</div>`).join("");
+  $("#app").innerHTML = `
+  <section class="card fade" id="card">
+    <div class="inventory"><b>TEKERCS:</b> ${state.keys.length?state.keys.map(k=>`<span class="chip">${esc(k)}</span>`).join(""):'<span class="note">még üres</span>'}</div>
+    <div class="kicker">${st.kicker}</div>
+    <h2>${st.title}</h2>
+    <div class="scene">${st.scene}</div>
+    ${parts}
+    <div class="actions">
+      <button class="primary-wide" id="try">Ajtó nyitása</button>
+      <button class="secondary" id="hint" ${state.hintsUsed[i]>=st.hints.length?'disabled':''}>Segítség (${state.hintsUsed[i]}/${st.hints.length})</button>
+    </div>
+    <div class="feedback" id="fb" role="status"></div>
+    <div id="rw"></div>
+    ${hints}
+  </section>`;
+  bind(i);
+}
+
+function bind(i){
+  const st=STATIONS[i], app=$("#app");
+  app.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{ state.vals[i][+b.dataset.k]=b.dataset.choice; state._showCons=null; save(); renderStation(); });
+  app.querySelectorAll("[data-order]").forEach(b=>b.onclick=()=>{
+    const k=+b.dataset.k, seq=state.vals[i][k]||[];
+    if(!seq.includes(b.dataset.order)) seq.push(b.dataset.order);
+    state.vals[i][k]=seq; save(); renderStation();
+  });
+  app.querySelectorAll("[data-clear]").forEach(b=>b.onclick=()=>{ state.vals[i][+b.dataset.k]=[]; save(); renderStation(); });
+  app.querySelectorAll("select[data-ci]").forEach(s=>s.onchange=()=>{
+    const k=+s.dataset.k, arr=state.vals[i][k]||[]; arr[+s.dataset.ci]=s.value; state.vals[i][k]=arr; save();
+  });
+  app.querySelectorAll("[data-tf]").forEach(b=>b.onclick=()=>{
+    const k=+b.dataset.k, arr=state.vals[i][k]||[]; arr[+b.dataset.si]=b.dataset.tf; state.vals[i][k]=arr; save(); renderStation();
+  });
+  app.querySelectorAll("[data-input]").forEach(inp=>{
+    inp.oninput=()=>{ state.vals[i][+inp.dataset.k]=inp.value; save(); };
+    inp.onkeydown=e=>{ if(e.key==="Enter") attempt(); };
+  });
+  app.querySelectorAll("[data-text]").forEach(t=>{
+    const k=+t.dataset.k, min=st.parts[k].min, cnt=$("#cnt-"+k);
+    const upd=()=>{ state.vals[i][k]=t.value; save(); const n=t.value.trim().length;
+      cnt.textContent = n<min ? `Még legalább ${min-n} karakter` : "✓ Elég hosszú"; };
+    t.oninput=upd; upd();
+  });
+  $("#try").onclick=attempt;
+  $("#hint").onclick=()=>{ if(state.hintsUsed[i]<st.hints.length){ state.hintsUsed[i]++; save(); renderStation(); } };
+}
+
+function canonical(p,v){
+  if(v==null) return "";
+  if(p.type==="order"||p.type==="match"||p.type==="tf") return Array.isArray(v) ? v.map(x=>x||"_").join("-") : "";
+  return String(v);
+}
+function complete(p,v){
+  if(p.type==="order") return v && v.length===p.items.length;
+  if(p.type==="match") return v && p.concepts.every((_,ci)=>v[ci]);
+  if(p.type==="tf") return v && p.statements.every((_,si)=>v[si]);
+  if(p.type==="text") return v && v.trim().length>=p.min;
+  return v && String(v).trim().length>0;
+}
+
+async function attempt(){
+  const i=state.current, st=STATIONS[i], fb=$("#fb"), card=$("#card");
+  for(let k=0;k<st.parts.length;k++){
+    const p=st.parts[k], v=state.vals[i][k];
+    if(state.solved[i][k]) continue;
+    if(!complete(p,v)){
+      fb.className="feedback bad";
+      fb.textContent = p.type==="text" ? "Írd meg a szöveges választ is!" : "Még nem töltöttél ki mindent.";
+      return;
+    }
+    if(p.type==="text"){ state.solved[i][k]=true; continue; }
+    state.attempts[i]++;
+    let h; try{ h=await sha256(normalize(canonical(p,v))); }
+    catch(e){ fb.className="feedback bad"; fb.textContent="A böngésző nem tudja ellenőrizni a választ. Nyisd meg az oldalt https-en keresztül."; return; }
+    const ok = p.hashes ? p.hashes.includes(h) : h===p.hash;
+    if(!ok){
+      const o = p.type==="choice" && p.options.find(o=>o.id===v);
+      if(o && o.consequence){ state._showCons=`${i}-${k}`; save(); renderStation(); $("#fb").className="feedback bad"; $("#fb").textContent="Ez az út nem vezet ki."; return; }
+      fb.className="feedback bad"; fb.textContent = st.parts.length>1 ? `A(z) ${k+1}. feladatrész még nem jó. Olvasd el újra a jelenetet!` : "Az ajtó zárva marad. Olvasd el újra a jelenetet!";
+      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      save(); return;
+    }
+    state.solved[i][k]=true; save();
+    if(p.gate){ renderStation(); $("#fb").className="feedback good"; $("#fb").textContent="Helyes! A történet folytatódik…"; return; }
+  }
+  // minden rész kész
+  if(!state.keys.includes(st.reward)) state.keys.push(st.reward);
+  save();
+  fb.className="feedback good"; fb.textContent="A kő megmozdul… az ajtó feltárul!";
+  $("#rw").innerHTML=`<div class="reward">${st.rewardText}</div>`;
+  $("#try").textContent = i===STATIONS.length-1 ? "Kilépés a csarnokból" : "Tovább a következő terembe";
+  $("#try").onclick = () => {
+    state.current++; if(state.current>=STATIONS.length) state.finished=Date.now();
+    save(); render(); window.scrollTo({top:0,behavior:"smooth"});
+  };
+}
+
+/* ===== Záróképernyő ===== */
+function renderEnd(){
+  const used=state.hintsUsed.reduce((a,b)=>a+b,0), t=elapsed(), within=t<=TOTAL_SECONDS;
+  const refl=(state.vals[6][1]||"").trim();
+  const report=`Játékos/csapat: ${state.team}
+Idő: ${fmt(t)} (${within?"időn belül":"túlidővel"})
+Felhasznált segítség: ${used} / ${STATIONS.length*2}
+Megszerzett kulcsok: ${state.keys.join(" · ")}
+
+Válasz Lucifernek (7. terem):
+${refl}`;
+  $("#app").innerHTML=`
+  <section class="card fade">
+    <div class="kicker center">Kijutottál</div>
+    <h1>A homok elnyelte a gúlát – de te szabad vagy</h1>
+    <div class="scene center"><p><b>Ádám felismerése:</b> az emberi közösség értéke fontosabb az egyéni dicsőségnél. A Tragédia következő színe már Athénban vár.</p></div>
+    <div class="inventory"><b>TEKERCS:</b> ${state.keys.map(k=>`<span class="chip">${esc(k)}</span>`).join("")}</div>
+    <div class="answerbox">${esc(report)}</div>
+    <div class="actions">
+      <button id="copy">Összesítő másolása</button>
+      ${FORM_URL?`<button class="secondary" id="form">Kilépőkérdőív</button>`:""}
+      <button class="ghost" id="reset">Új játék</button>
+    </div>
+    <div class="feedback good" id="fb"></div>
+  </section>`;
+  $("#copy").onclick=async()=>{ try{ await navigator.clipboard.writeText(report); $("#fb").textContent="Kimásolva – illeszd be, ahová a tanár kéri."; }catch(e){ $("#fb").textContent="A másolás nem sikerült; jelöld ki a szöveget kézzel."; } };
+  if(FORM_URL) $("#form").onclick=()=>window.open(FORM_URL,"_blank","noopener");
+  $("#reset").onclick=()=>{ if(confirm("Biztosan új játékot kezdesz? Az eddigi eredmény törlődik.")){ state=fresh(); save(); render(); } };
+}
+
+function render(){
+  renderChambers(); tick();
+  if(!state.started) renderIntro();
+  else if(state.finished||state.current>=STATIONS.length) renderEnd();
+  else renderStation();
+}
+render();
+
+/* Alkalmazásként telepíthető (PWA) – offline működés */
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
